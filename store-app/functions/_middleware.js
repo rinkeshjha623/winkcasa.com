@@ -11,7 +11,6 @@ function legacy(url) {
   if ((m = path.match(/^\/pages\/([^/]+)$/))) return { to: PAGES[m[1]] || '/' };
   if (path === '/collections' || path === '/collections/all') return { to: '/' };
   if ((m = path.match(/^\/collections\/([^/]+)/))) return { to: /massag|roller|gua|face/.test(m[1]) ? '/face-rollers-and-massagers' : /earring/.test(m[1]) ? '/earrings-for-women' : /necklace/.test(m[1]) ? '/necklaces-for-women' : /ring/.test(m[1]) ? '/rings-for-women' : /hair|clip/.test(m[1]) ? '/hair-clips-for-women' : /dress/.test(m[1]) ? '/dresses-for-women' : '/' };
-  if (path === '/blog/vitamin-c-serum-how-to-use-it') return { to: '/blog' };
   if (/^\/(products|categories)\//.test(path)) return { gone: true };
   return null;
 }

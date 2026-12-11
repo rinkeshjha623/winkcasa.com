@@ -1,10 +1,12 @@
-import { getSettings, activeProducts, parseProduct, publicProduct, categoriesOf, productPath, slugify } from '../../src/store.js';
+import { getSettings, activeProducts, parseProduct, publicProduct, categoriesOf, productPath, categoryPath, slugify } from '../../src/store.js';
 import { ensureReviews, summarize } from '../../src/reviews.js';
 import { starsHtml, reviewsSectionHtml } from '../../src/reviews-ui.js';
 import { SITE, esc, abs, trim, headTags, pageShell, breadcrumbLd, productLd, faqLd, cardHtml, etaHtml, payMethodsHtml, shareHtml, askHtml } from '../../src/seo.js';
 
 const money = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const notFound = () => new Response('Product not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
+// A product we stopped selling: tell Google it is gone for good (410) and give shoppers a way back.
+const gone = () => new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Product no longer sold | WinkCasa</title><p style="font:16px sans-serif;padding:40px">This product is no longer sold. <a href="/">Browse WinkCasa</a>.</p>', { status: 410, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 
 // /p/12-vitamin-c-serum  — server-rendered so search engines and AI assistants can read it.
 export async function onRequestGet({ params, env }) {
@@ -12,7 +14,12 @@ export async function onRequestGet({ params, env }) {
   if (!id) return notFound();
   const [rows, S] = await Promise.all([activeProducts(env), getSettings(env)]);
   const row = rows.find((r) => r.id === id);
-  if (!row) return notFound();
+  if (!row) {
+    // Retired product: send it to its category while that category is still on sale, otherwise 410 Gone.
+    const old = await env.DB.prepare('SELECT category FROM products WHERE id=?').bind(id).first();
+    if (old && rows.some((r) => r.category === old.category)) return Response.redirect(SITE + categoryPath(old.category), 301);
+    return gone();
+  }
   const p = parseProduct(row);
   const want = productPath(p).slice(3);
   if (params.slug !== want) return Response.redirect(SITE + productPath(p), 301);
