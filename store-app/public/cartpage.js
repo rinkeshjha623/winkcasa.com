@@ -201,7 +201,7 @@ function render() {
     window.scrollTo(0, 0);
   }
 
-  fetch('/api/catalog').then(function (r) { return r.json(); }).then(function (c) {
+  (window.WC_CAT ? Promise.resolve(window.WC_CAT) : fetch('/api/catalog').then(function (r) { return r.json(); })).then(function (c) {
     c.products.forEach(function (p) { P[p.id] = p; });
     CFG = c.config; S = c.settings; CLOSED = !S.store.open; render(); refreshCoupon();
   }).catch(function () { root.innerHTML = '<p class="emptycart">We could not load your cart. Please refresh the page.</p>'; });

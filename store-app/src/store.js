@@ -142,11 +142,12 @@ export function categoriesOf(rows, settings) {
 }
 
 // Shape the storefront expects (never includes cost or supplier).
+// Bestseller labels are hidden: the store has no sales data to back them yet.
 export function publicProduct(r) {
   const p = parseProduct(r);
   return {
     id: p.id, name: p.name, room: p.category, price: p.price, mrp: p.mrp && p.mrp > p.price ? p.mrp : null,
-    dim: p.description, tag: p.tag || '', url: productPath(p), image: p.images[0] || '', images: p.images,
+    dim: p.description, tag: p.tag && !/^best ?seller$/i.test(p.tag.trim()) ? p.tag : '', url: productPath(p), image: p.images[0] || '', images: p.images,
     tile: (p.id % 4) + 1, obj: (p.id % 4) + 1, art: artFor(p.category),
     soldOut: p.stock !== null && p.stock <= 0,
   };
@@ -225,4 +226,17 @@ export function searchProducts(rows, q, limit = 60) {
     if (ok) scored.push([sc, r]);
   }
   return scored.sort((a, b) => b[0] - a[0]).slice(0, limit).map((x) => x[1]);
+}
+
+// Home page featured grid and hero collage: real product photos (not the starter stock photos)
+// from the core range shoppers come for, mixed across those categories. Falls back to every category.
+const CORE_RANGE = ['Jewellery', 'Hair & accessories', 'Beauty tools'];
+export function homeFeatured(prods, cats, max = 12) {
+  const withImg = prods.filter((p) => p.image);
+  const realPhoto = (p) => !/images\.unsplash\.com/.test(p.image);
+  const core = CORE_RANGE.map((n) => withImg.filter((p) => p.room === n && realPhoto(p))).filter((l) => l.length);
+  const pool = core.reduce((n, l) => n + l.length, 0) >= 8 ? core : cats.map((c) => withImg.filter((p) => p.room === c.name));
+  const out = [];
+  for (let i = 0; out.length < max && i < max; i++) for (const l of pool) if (l[i] && out.length < max) out.push(l[i]);
+  return out;
 }

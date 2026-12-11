@@ -1,5 +1,5 @@
 import { budgetStripHtml } from '../src/budget.js';
-import { getSettings, activeProducts, publicProduct, categoriesOf } from '../src/store.js';
+import { getSettings, activeProducts, publicProduct, categoriesOf, homeFeatured } from '../src/store.js';
 import { SITE, esc, rich, headTags, verifyMeta, ld, organizationLd, websiteLd, faqLd, homePageLd, cardHtml, footerHtml, faqHtml, aboutHtml, tryTeaserHtml, headerHtml, etaHtml, payMethodsHtml } from '../src/seo.js';
 
 // Home page: the static page, with real content and structured data filled in on the server
@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
   // Home layout: product collage in the hero, category tiles, and a mixed "featured" grid (full lists live on collection pages).
   const withImg = prods.filter((p) => p.image);
   const byCat = cats.map((c) => withImg.filter((p) => p.room === c.name));
-  const featured = []; for (let i = 0; featured.length < 12 && i < 12; i++) for (const l of byCat) if (l[i] && featured.length < 12) featured.push(l[i]);
+  const featured = homeFeatured(prods, cats);
   const shown = featured.length >= 4 ? featured : prods;
   const collage = withImg.length >= 3 ? `<div class="collage">${[0, 1, 2].map((i) => { const p = featured[i] || withImg[i]; return `<a href="${esc(p.url)}" aria-label="${esc(p.name)}"><img src="${esc(p.image)}" alt="" width="400" height="640" decoding="async"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></a>`; }).join('')}</div>` : null;
   const tiles = cats.map((c, i) => ({ c, p: byCat[i][0], n: rows.filter((r) => r.category === c.name).length })).filter((t) => t.p);
