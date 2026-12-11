@@ -52,3 +52,11 @@ test('feed marks women\'s jewellery, hair and dresses with gender and age group'
     assert.match(item(id), /<g:age_group>adult<\/g:age_group>/, String(id));
   }
 });
+
+// On a phone the shortcut links wrap onto two rows; inline links let the rows' borders overlap.
+test('404 shortcut links are blocks, so wrapped rows on a phone do not overlap', () => {
+  const html = readFileSync(new URL('../../public/404.html', import.meta.url), 'utf8');
+  const rule = html.match(/ul a\{[^}]*\}/);
+  assert.ok(rule, 'no ul a rule');
+  assert.match(rule[0], /display:inline-block/);
+});
