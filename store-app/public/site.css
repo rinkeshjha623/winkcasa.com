@@ -799,3 +799,5 @@ html:root:root:root[data-theme="dark"] .card .cdemand{background:#3a3115;color:#
 /* Blog and legal text follow the theme (was a fixed #d8d2c2, unreadable in light mode) */
 html:root:root:root .article p,html:root:root:root .article li,html:root:root:root .legal p,html:root:root:root .legal li{color:var(--fg)}
 html:root:root:root .article p.label{color:var(--accent)}
+/* Phones: two products per row, so a shopper sees more than one product per screen */
+@media(max-width:600px){html:root:root:root .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}html:root:root:root .grid .card .meta h3{font-size:.95rem}html:root:root:root .grid .card .price{font-size:.95rem;flex-wrap:wrap;white-space:normal}html:root:root:root .grid .card .cardbtns{grid-template-columns:1fr;gap:6px}html:root:root:root .grid .card .cardbtns button{height:38px;font-size:.64rem;letter-spacing:.08em}html:root:root:root .grid .wish{width:32px;height:32px;top:6px;right:6px}}

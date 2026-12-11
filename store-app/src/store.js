@@ -127,8 +127,25 @@ export const productPath = (p) => `/p/${p.id}-${slugify(p.name)}`;
 export const categoryPath = (name) => `/c/${slugify(name)}`;
 
 export function parseProduct(r) {
-  return { ...r, images: j(r.images_json), highlights: j(r.highlights_json), faq: j(r.faq_json),
+  const fp = (t) => freshPrice(t, r.price);
+  const faq = j(r.faq_json).map((f) => (f && typeof f === 'object' ? { ...f, a: fp(f.a) } : f));
+  return { ...r, ai_answer: fp(r.ai_answer), seo_description: fp(r.seo_description), description: fp(r.description), details: fp(r.details),
+    images: j(r.images_json), highlights: j(r.highlights_json), faq,
     images_json: undefined, highlights_json: undefined, faq_json: undefined };
+}
+
+// Text written when a product had another price still names that price ("It is priced at ₹609").
+// Rewrite those mentions to the live price. Delivery amounts (free above ₹999, a ₹79 fee) are left alone.
+const PRICE_CUE = /(\b(?:priced at|price of|price is|for(?: just| only)?|at(?: just| only)?|costs?)\s*|,\s*)₹\s?([\d,]+)/gi;
+export function freshPrice(text, price) {
+  if (!text || !(Number(price) > 0)) return text;
+  const now = '₹' + Number(price).toLocaleString('en-IN');
+  return String(text).replace(PRICE_CUE, (m, cue, amt, off, all) => {
+    const before = all.slice(Math.max(0, off - 40), off) + cue;
+    if (/\b(?:deliver\w*|shipping|fees?|above|below|over|orders?|cod|cash)\b/i.test(before)) return m;
+    if (cue.trim() === ',' && !/^\.\s*Buy/.test(all.slice(off + m.length))) return m;
+    return cue + now;
+  });
 }
 
 // Categories in use, with their editable descriptions.
