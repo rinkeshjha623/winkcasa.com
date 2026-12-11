@@ -796,3 +796,6 @@ html:root:root:root[data-theme="dark"] .card .cdemand{background:#3a3115;color:#
 .revform .pick button{font-size:1.6rem;line-height:1;background:none;border:0;cursor:pointer;color:#bbb;padding:0 2px}
 .revform .pick button.on{color:#F5A524}
 .revform textarea{width:100%;min-height:70px}
+/* Blog and legal text follow the theme (was a fixed #d8d2c2, unreadable in light mode) */
+html:root:root:root .article p,html:root:root:root .article li,html:root:root:root .legal p,html:root:root:root .legal li{color:var(--fg)}
+html:root:root:root .article p.label{color:var(--accent)}
