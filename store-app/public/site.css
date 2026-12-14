@@ -869,7 +869,7 @@ html:root:root:root #tryPage .trycam .camx{pointer-events:auto;position:absolute
 @media(max-width:560px){html:root:root:root #tryPage .tpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Find your look, how it works (14 Dec 2026): centred steps, guide chips, tidy FAQ */
 html:root:root:root #tryPage .tryinfo{max-width:1040px;margin:8px auto 0;padding:40px 0 64px;text-align:center;border-top:1px solid var(--line)}
-html:root:root:root #tryPage .tryinfo>.label{margin:0 0 6px}
+html:root:root:root #tryPage .tryinfo>.label{margin:0 auto 6px;max-width:none}
 html:root:root:root #tryPage .tryinfo h2{margin:0 0 24px}
 html:root:root:root #tryPage .hwsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0;counter-reset:none}
 html:root:root:root #tryPage .hwstep{padding:24px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.06)}

@@ -114,3 +114,7 @@ test('labels in how it works sit in the centre', () => {
   assert.match(css, /#tryPage \.tryinfo p\{[^}]*margin-left:auto;margin-right:auto/);
   assert.match(css, /#tryPage \.hwlinks \.label\{[^}]*max-width:none/);
 });
+
+test('the "Simple and private" label is centred too', () => {
+  assert.match(css, /#tryPage \.tryinfo>\.label\{margin:0 auto 6px/);
+});
