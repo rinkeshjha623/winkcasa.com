@@ -22,12 +22,12 @@ test('only two photo choices show at first: take a selfie and upload a photo', (
   assert.doesNotMatch(src, /Capture/);
 });
 
-test('the capture button only lives inside the hidden webcam controls', () => {
-  const m = stage.match(/<div class="camctl"[^>]*>/);
-  assert.ok(m, 'webcam controls exist'); assert.match(m[0], /\shidden/);
-  const ctl = stage.slice(stage.indexOf(m[0]));
-  assert.match(ctl.slice(0, ctl.indexOf('</div>')), /id="bSnap"[^>]*>Capture photo/);
-  assert.match(ctl.slice(0, ctl.indexOf('</div>')), /id="bCancel"/);
+test('the capture button only lives inside the hidden camera view', () => {
+  const m = stage.match(/<div class="trycam"[^>]*>/);
+  assert.ok(m, 'camera view exists'); assert.match(m[0], /\shidden/);
+  const cam = stage.slice(stage.indexOf(m[0]));
+  assert.match(cam, /id="bSnap"/); assert.match(cam, /id="bCancel"/);
+  assert.equal((stage.match(/id="bSnap"/g) || []).length, 1, 'only one capture button');
 });
 
 test('hidden buttons on the try page really hide (the theme .btn display used to win over [hidden])', () => {
@@ -61,4 +61,31 @@ test('the hero shows short trust points instead of a long privacy paragraph', ()
 
 test('the empty photo box shrinks instead of filling the screen', () => {
   assert.match(css, /#tryPage \.trybox:has\(\.tryempty:not\(\[hidden\]\)\)\{[^}]*aspect-ratio:auto/);
+});
+
+// 14 Dec 2026 (owner: "change more"): make the page look like a shop, not a form.
+test('the hero is a coloured banner', () => {
+  assert.match(html, /class="cathead tryhero"/);
+  assert.match(css, /#tryPage \.tryhero\{[^}]*linear-gradient/);
+});
+
+test('real store pieces show before any photo, linked to their product pages', () => {
+  const res = html.slice(html.indexOf('id="tryRes"'), html.indexOf('class="sec tryinfo"'));
+  assert.match(res, /class="tpgrid"/);
+  const links = [...res.matchAll(/<a class="tpitem" href="(\/p\/[^"]+)"/g)];
+  assert.ok(links.length >= 3, 'at least three real pieces, got ' + links.length);
+  assert.match(res, /<img [^>]*src="[^"]+"[^>]*loading="lazy"/);
+  assert.match(res, /₹\d/);
+});
+
+// 14 Dec 2026 (owner: "capture button should be also on camera"): the shutter sits on the live camera view.
+test('the capture and cancel buttons sit on top of the live camera view', () => {
+  const m = stage.match(/<div class="trycam" id="tryCam" hidden>([\s\S]*?)<\/div><\/div>/);
+  assert.ok(m, 'camera wrapper exists and starts hidden');
+  assert.match(m[1], /<video id="tryVideo"/);
+  assert.match(m[1], /id="bSnap"[^>]*aria-label="Capture photo"/);
+  assert.match(m[1], /id="bCancel"/);
+  assert.match(css, /#tryPage \.trycam \.camctl\{[^}]*position:absolute/);
+  const js = readFileSync(new URL('../../public/try.js', import.meta.url), 'utf8');
+  assert.match(js, /\$\('tryCam'\)/);
 });

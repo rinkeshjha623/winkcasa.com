@@ -1,4 +1,5 @@
-import { getSettings, activeProducts, categoriesOf } from '../src/store.js';
+import { getSettings, activeProducts, categoriesOf, publicProduct } from '../src/store.js';
+import '../public/try-logic.js';
 import { SITE, headTags, pageShell, faqLd, breadcrumbLd, esc } from '../src/seo.js';
 
 const FAQ = [
@@ -14,21 +15,23 @@ const FAQ = [
 export async function onRequestGet({ env }) {
   const [rows, S] = await Promise.all([activeProducts(env), getSettings(env)]);
   const cats = categoriesOf(rows, S);
+  const show = globalThis.WCTryLogic.showcase(rows.map(publicProduct));
+  const tile = (p) => `<a class="tpitem" href="${esc(p.url)}"><img src="${esc(p.image)}" alt="${esc(p.name)}" width="160" height="200" loading="lazy" decoding="async"><span class="tpname">${esc(p.name)}</span><b>₹${Number(p.price).toLocaleString('en-IN')}</b></a>`;
+  const row = (label, list) => (list.length ? `<p class="tprow">${label}</p><div class="tpgrid">${list.map(tile).join('')}</div>` : '');
   const main = `<main class="wrap" id="tryPage"><div class="cathead tryhero"><p class="label">Find your look</p><h1>Styled to your face</h1>
 <p>Add a selfie. We read your face shape, show where each piece sits and pick what suits you.</p>
 <ul class="trybadges"><li>Free to use</li><li>Your photo stays on your device</li><li>For women and men</li></ul></div>
 <div class="tryshell"><div class="trystage">
 <div class="trysteps"><div class="trystep" id="tryFor"><p class="label"><b>1</b> Who are you styling?</p><div class="chips forpick" role="group" aria-label="Who are you styling?"><button type="button" class="chip" data-for="women" aria-pressed="false">Women</button><button type="button" class="chip" data-for="men" aria-pressed="false">Men</button></div></div>
 <div class="trystep"><p class="label"><b>2</b> Add your photo</p><div class="trysrc" id="trySrc"><button class="btn" type="button" id="bSelfie">Take a selfie</button><label class="btn alt">Upload a photo<input type="file" id="fUpload" accept="image/*" hidden></label></div>
-<div class="camctl" id="camCtl" hidden><button class="btn" type="button" id="bSnap">Capture photo</button><button class="btn alt" type="button" id="bCancel">Cancel</button></div>
 <input type="file" id="fSelfie" accept="image/*" capture="user" hidden><p class="fine">Use a bright, front-facing photo with your hair tucked back so your ears show.</p></div></div>
 <div class="trybox" id="tryBox"><canvas id="tryCanvas" width="640" height="800" aria-label="Your photo with placement guide"></canvas>
 <div class="tryempty" id="tryEmpty"><div class="tryicon">✦</div><p>Your photo and placement guide will show here.</p></div><div class="tryload" id="tryLoad" hidden>Reading your face…</div></div>
-<video id="tryVideo" playsinline muted hidden></video></div>
+<div class="trycam" id="tryCam" hidden><video id="tryVideo" playsinline muted></video><p class="camtip">Look straight at the camera, then press the round button.</p><div class="camctl" id="camCtl"><button class="camx" type="button" id="bCancel" aria-label="Close camera">×</button><button class="shutter" type="button" id="bSnap" aria-label="Capture photo"><span></span></button></div></div></div>
 <div class="tryres" id="tryRes"><div class="trypreview"><p class="label">What you will get</p>
 <div class="tpcard"><span class="tpico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8.5 15c2 2 5 2 7 0"/></svg></span><div><h3>Your face shape</h3><p>We match your face to one of five shapes. You can switch shape with one tap.</p><ul class="tpshapes"><li><svg viewBox="0 0 40 48" aria-hidden="true"><ellipse cx="20" cy="24" rx="13" ry="18"/></svg><span>Oval</span></li><li><svg viewBox="0 0 40 48" aria-hidden="true"><circle cx="20" cy="24" r="16"/></svg><span>Round</span></li><li><svg viewBox="0 0 40 48" aria-hidden="true"><rect x="5" y="7" width="30" height="34" rx="7"/></svg><span>Square</span></li><li><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M5 12c0-4 5-6 15-6s15 2 15 6c0 12-7 26-15 32C12 38 5 24 5 12z"/></svg><span>Heart</span></li><li><svg viewBox="0 0 40 48" aria-hidden="true"><ellipse cx="20" cy="24" rx="11" ry="21"/></svg><span>Long</span></li></ul></div></div>
 <div class="tpcard"><span class="tpico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><div><h3>Placement guide</h3><p>See on your own photo where each piece sits, from earring drop to chain length.</p></div></div>
-<div class="tpcard"><span class="tpico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div><h3>Picks for you</h3><p>Earrings, necklaces and hair accessories for women, or chains, bracelets and rings for men, chosen for your face shape.</p></div></div>
+<div class="tpcard"><span class="tpico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div><h3>Picks for you</h3><p>Earrings, necklaces and hair accessories for women, or chains, bracelets and rings for men, chosen for your face shape.</p>${row('For women', show.women)}${row('For men', show.men)}</div></div>
 </div></div></div>
 <section class="sec tryinfo"><h2>How Find your look works</h2><figure class="pinfig"><img src="/pins/find-your-look.png" alt="Find your look: free, private face shape finder by WinkCasa" width="400" height="600" loading="lazy"></figure><p>Add a front-facing photo. Your browser detects your face landmarks, compares the width of your forehead, cheekbones and jaw with the length of your face, and suggests a shape. You then see a placement guide and picks from our jewellery, hair accessories and beauty tools.</p><p>Read more: <a href="/blog/earrings-for-your-face-shape">which earrings suit your face shape</a>, <a href="/blog/how-to-find-your-face-shape-at-home">how to find your face shape at home</a>, <a href="/blog/necklace-for-your-face-shape-and-neckline">the best necklace for your face shape</a> and <a href="/blog/claw-clip-styles-for-your-face-shape">claw clip styles for your face shape</a>.</p><h2>Frequently asked questions</h2>${FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section></main>`;
   const html = pageShell({

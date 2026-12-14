@@ -216,13 +216,13 @@
   [].forEach.call(document.querySelectorAll('#tryFor [data-for]'), function (b) { b.onclick = function () { setFor(b.getAttribute('data-for')); }; });
   if (who) setFor(who);
   $('fSelfie').onchange = function (e) { fromFile(e.target.files[0]); e.target.value = ''; }; $('fUpload').onchange = function (e) { fromFile(e.target.files[0]); e.target.value = ''; };
-  var vid = $('tryVideo'), src = $('trySrc'), ctl = $('camCtl');
-  function camOff() { if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = null; vid.hidden = true; $('tryBox').hidden = false; ctl.hidden = true; src.hidden = false; }
+  var vid = $('tryVideo'), src = $('trySrc'), cam = $('tryCam');
+  function camOff() { if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = null; cam.hidden = true; $('tryBox').hidden = false; src.hidden = false; }
   // Phones open their own camera; computers use the webcam here, with a Capture button.
   $('bSelfie').onclick = function () {
     var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches;
     if (phone || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('fSelfie').click(); return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 960 } }).then(function (s) { stream = s; vid.srcObject = s; vid.hidden = false; vid.play(); $('tryBox').hidden = true; src.hidden = true; ctl.hidden = false; })
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 960 } }).then(function (s) { stream = s; vid.srcObject = s; cam.hidden = false; vid.play(); $('tryBox').hidden = true; src.hidden = true; cam.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); })
       .catch(function () { res.innerHTML = '<p class="msg">Camera permission was not given. You can still upload a photo.</p>'; });
   };
   $('bCancel').onclick = camOff;

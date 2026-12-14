@@ -90,3 +90,21 @@ test('an empty catalogue gives no groups, not an error', () => {
   assert.deepEqual(J(L.groupsFor('men', 'oval', [])), []);
   assert.deepEqual(J(L.groupsFor('women', 'oval', [])), []);
 });
+
+// 14 Dec 2026: the /try page shows a few real pieces before any photo, one per kind, for women and for men.
+test('showcase gives women and men one real piece per kind, with photos only', () => {
+  const withImg = catalog.map((p, i) => ({ ...p, image: i % 7 === 3 ? '' : '/img/' + p.id + '.jpg' }));
+  const s = J(L.showcase(withImg));
+  assert.ok(s.women.length >= 3 && s.women.length <= 4, 'women: ' + s.women.length);
+  assert.ok(s.men.length >= 3 && s.men.length <= 4, 'men: ' + s.men.length);
+  for (const p of [...s.women, ...s.men]) assert.ok(p.image, p.name + ' has a photo');
+  for (const p of s.men) assert.doesNotMatch(p.name, /earring|claw|headband|pearl|butterfly|heart|for women|choker|makeup/i, p.name);
+  assert.ok(s.women.some((p) => /earring/i.test(p.name)), 'women include earrings');
+  assert.ok(s.men.some((p) => /chain/i.test(p.name)) && s.men.some((p) => /bracelet/i.test(p.name)), 'men include a chain and a bracelet');
+  assert.equal(new Set(s.women.map((p) => p.id)).size, s.women.length, 'no repeats');
+});
+
+test('showcase is empty, not broken, when nothing fits', () => {
+  assert.deepEqual(J(L.showcase([])), { women: [], men: [] });
+  assert.deepEqual(J(L.showcase(catalog.map((p) => ({ ...p, image: '' })))), { women: [], men: [] });
+});

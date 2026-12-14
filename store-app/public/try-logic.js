@@ -82,5 +82,16 @@
     return out.filter(function (g) { return g.items.length; });
   }
 
-  root.WCTryLogic = { SHAPES: SHAPES, MEN_NOTES: MEN_NOTES, kind: kind, menKind: menKind, pick: pick, groupsFor: groupsFor, noteFor: noteFor, wearGroups: wearGroups };
-})(typeof window !== 'undefined' ? window : this);
+  // A few real pieces to show before any photo: one per kind, with photos, for women and for men.
+  function showcase(products) {
+    var withImg = (products || []).filter(function (p) { return p && p.image; });
+    function firsts(who) {
+      var seen = {}, out = [];
+      groupsFor(who, 'oval', withImg).forEach(function (g) { var it = g.items.filter(function (p) { return !seen[p.id]; })[0]; if (it && out.length < 4) { seen[it.id] = 1; out.push(it); } });
+      return out;
+    }
+    return { women: firsts('women'), men: firsts('men') };
+  }
+
+  root.WCTryLogic = { showcase: showcase, SHAPES: SHAPES, MEN_NOTES: MEN_NOTES, kind: kind, menKind: menKind, pick: pick, groupsFor: groupsFor, noteFor: noteFor, wearGroups: wearGroups };
+})(typeof window !== 'undefined' ? window : globalThis);

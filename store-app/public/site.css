@@ -841,3 +841,29 @@ html:root:root:root #tryPage .tpshapes svg{width:26px;height:32px;fill:none;stro
 html:root:root:root[data-theme="dark"] #tryPage .tpico{background:rgba(110,160,255,.14)}
 html:root:root:root[data-theme="dark"] #tryPage .trysteps,html:root:root:root[data-theme="dark"] #tryPage .trypreview{box-shadow:none}
 @media(max-width:860px){html:root:root:root #tryPage .tryshell{grid-template-columns:1fr}html:root:root:root #tryPage .trypreview{padding:16px}html:root:root:root #tryPage .tpshapes li{width:56px}}
+/* Find your look, round 2 (14 Dec 2026): blue banner, real pieces, shutter on the camera */
+html:root:root:root #tryPage .tryhero{margin:16px 0 20px;padding:28px clamp(18px,4vw,36px);border-radius:14px;background:linear-gradient(120deg,#2874F0 0%,#4F8FF7 55%,#7FB0FF 100%);color:#fff;border:0}
+html:root:root:root #tryPage .tryhero .label{color:rgba(255,255,255,.85)}
+html:root:root:root #tryPage .tryhero h1{color:#fff;margin:6px 0 8px}
+html:root:root:root #tryPage .tryhero>p:not(.label){color:rgba(255,255,255,.92)}
+html:root:root:root #tryPage .tryhero .trybadges{margin:0}
+html:root:root:root #tryPage .tryhero .trybadges li{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+html:root:root:root #tryPage .tryhero .trybadges li::before{color:#FFE11B}
+html:root:root:root[data-theme="dark"] #tryPage .tryhero{background:linear-gradient(120deg,#1A3D7A 0%,#22509E 60%,#2D63B8 100%)}
+html:root:root:root #tryPage .tprow{margin:14px 0 8px;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html:root:root:root #tryPage .tpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+html:root:root:root #tryPage .tpitem{display:grid;gap:4px;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--surface);transition:box-shadow .15s,transform .15s}
+html:root:root:root #tryPage .tpitem:hover{box-shadow:0 4px 12px rgba(16,24,40,.12);transform:translateY(-1px)}
+html:root:root:root #tryPage .tpitem img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;background:var(--tile1)}
+html:root:root:root #tryPage .tpname{font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html:root:root:root #tryPage .tpitem b{font-size:.85rem}
+html:root:root:root #tryPage .trycam{position:relative;border-radius:10px;overflow:hidden;background:#000}
+html:root:root:root #tryPage .trycam video{display:block;width:100%;max-height:560px;object-fit:cover;transform:scaleX(-1)}
+html:root:root:root #tryPage .trycam .camtip{position:absolute;top:10px;left:12px;right:52px;margin:0;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:.82rem}
+html:root:root:root #tryPage .trycam .camctl{position:absolute;inset:0;display:block;pointer-events:none}
+html:root:root:root #tryPage .trycam .shutter{pointer-events:auto;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);padding:6px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+html:root:root:root #tryPage .trycam .shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}
+html:root:root:root #tryPage .trycam .shutter:active span{transform:scale(.88)}
+html:root:root:root #tryPage .trycam .shutter:focus-visible{outline:3px solid #FFE11B;outline-offset:3px}
+html:root:root:root #tryPage .trycam .camx{pointer-events:auto;position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
+@media(max-width:560px){html:root:root:root #tryPage .tpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
