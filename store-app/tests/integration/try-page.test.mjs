@@ -38,3 +38,27 @@ test('copy mentions men\'s pieces and the picks logic loads before the page scri
   assert.match(html, /chains, bracelets and rings/i);
   assert.ok(html.indexOf('/try-logic.js') > 0 && html.indexOf('/try-logic.js') < html.indexOf('/try.js"'));
 });
+
+// 14 Dec 2026 (owner: "this ui design looks not good"): a big empty photo box filled the first screen,
+// the steps sat below the fold and the right half of the page was blank.
+test('the steps come before the photo box so shoppers see what to do first', () => {
+  assert.ok(stage.indexOf('class="trysteps"') >= 0 && stage.indexOf('class="trysteps"') < stage.indexOf('id="tryBox"'));
+});
+
+test('before a photo, the right side previews what the shopper gets instead of a blank space', () => {
+  const res = html.slice(html.indexOf('id="tryRes"'), html.indexOf('class="sec tryinfo"'));
+  assert.match(res, /class="trypreview"/);
+  for (const s of ['Oval', 'Round', 'Square', 'Heart', 'Long']) assert.match(res, new RegExp('>' + s + '<'));
+  assert.match(res, /Placement guide/i); assert.match(res, /Picks for you/i);
+  assert.match(res, /chains, bracelets and rings/i);
+});
+
+test('the hero shows short trust points instead of a long privacy paragraph', () => {
+  const head = html.slice(html.indexOf('class="cathead'), html.indexOf('class="tryshell"'));
+  assert.match(head, /class="trybadges"/);
+  assert.match(head, /Free/); assert.match(head, /stays on your device/i);
+});
+
+test('the empty photo box shrinks instead of filling the screen', () => {
+  assert.match(css, /#tryPage \.trybox:has\(\.tryempty:not\(\[hidden\]\)\)\{[^}]*aspect-ratio:auto/);
+});
