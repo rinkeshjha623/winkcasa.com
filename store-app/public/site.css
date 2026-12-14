@@ -801,3 +801,16 @@ html:root:root:root .article p,html:root:root:root .article li,html:root:root:ro
 html:root:root:root .article p.label{color:var(--accent)}
 /* Phones: two products per row, so a shopper sees more than one product per screen */
 @media(max-width:600px){html:root:root:root .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}html:root:root:root .grid .card .meta h3{font-size:.95rem}html:root:root:root .grid .card .price{font-size:.95rem;flex-wrap:wrap;white-space:normal}html:root:root:root .grid .card .cardbtns{grid-template-columns:1fr;gap:6px}html:root:root:root .grid .card .cardbtns button{height:38px;font-size:.64rem;letter-spacing:.08em}html:root:root:root .grid .wish{width:32px;height:32px;top:6px;right:6px}}
+/* Find your look (14 Dec 2026): two clear steps (who it is for, then the photo); hidden buttons really hide */
+html:root:root:root #tryPage [hidden]{display:none!important}
+html:root:root:root #tryPage .trysteps{display:grid;gap:14px;margin:14px 0 8px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+html:root:root:root #tryPage .trystep .label{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--fg);font-weight:600;letter-spacing:.04em;text-transform:none;font-size:.92rem}
+html:root:root:root #tryPage .trystep .label b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.75rem}
+html:root:root:root #tryPage .forpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+html:root:root:root #tryPage .forpick .chip{width:100%;padding:10px 12px;font-size:.9rem;letter-spacing:.04em;text-transform:none;text-align:center}
+html:root:root:root #tryPage .trysrc,html:root:root:root #tryPage .camctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+html:root:root:root #tryPage .trysrc .btn,html:root:root:root #tryPage .camctl .btn{width:100%;margin:0;padding:12px 10px;border-radius:999px;text-align:center;letter-spacing:.06em;cursor:pointer}
+html:root:root:root #tryPage .trystep .fine{margin:8px 0 0}
+html:root:root:root #tryPage .askfor{border:1px solid var(--accent);border-radius:10px;padding:16px;background:var(--surface)}
+html:root:root:root #tryPage .askfor h3{margin:4px 0 6px}
+html:root:root:root #tryPage .tryres .forpick{max-width:320px}
