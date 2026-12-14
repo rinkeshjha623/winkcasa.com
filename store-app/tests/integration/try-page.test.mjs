@@ -107,3 +107,10 @@ test('the guide links and FAQ answers are all still there', () => {
   for (const s of ['earrings-for-your-face-shape', 'how-to-find-your-face-shape-at-home', 'necklace-for-your-face-shape-and-neckline', 'claw-clip-styles-for-your-face-shape']) assert.match(html, new RegExp('/blog/' + s));
   assert.equal((html.match(/<details>/g) || []).length, 6);
 });
+
+// Live check 14 Dec 2026: ".sec p{max-width:72ch}" left the "Simple and private"
+// and "Style guides" labels sitting left of centre. Paragraphs in the section must centre.
+test('labels in how it works sit in the centre', () => {
+  assert.match(css, /#tryPage \.tryinfo p\{[^}]*margin-left:auto;margin-right:auto/);
+  assert.match(css, /#tryPage \.hwlinks \.label\{[^}]*max-width:none/);
+});
