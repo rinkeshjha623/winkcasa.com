@@ -5,7 +5,7 @@ export async function onRequestGet({ env }) {
   const [rows, S] = await Promise.all([activeProducts(env), getSettings(env)]);
   const cats = categoriesOf(rows, S), b = S.business;
   const main = `<main class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <span>About us</span></nav>
-<div class="legal" style="max-width:860px"><p class="label">Who we are</p><h1>${esc(S.about.title)}</h1>
+<div class="legal aboutpage"><p class="label">Who we are</p><h1>${esc(S.about.title)}</h1>
 ${S.about.text.split(/\n{2,}/).map((t) => `<p>${esc(t)}</p>`).join('')}
 <h2>What we sell</h2><ul>${cats.map((c) => `<li><a href="${esc(c.path)}"><b>${esc(c.name)}</b></a>: ${esc(c.description)}</li>`).join('')}</ul>
 <h2>Why shop with us</h2>${S.promise.map((x) => `<p><b>${esc(x.title)}.</b> ${esc(x.text)}</p>`).join('')}

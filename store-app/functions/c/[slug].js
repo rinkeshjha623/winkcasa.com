@@ -19,7 +19,7 @@ export async function onRequestGet({ params, env }) {
 <div class="cathead"><p class="label">Collection</p><h1>${esc(cat.name)}</h1><p>${esc(info?.description || cat.description)}</p></div>
 ${JTYPE_ORDER.some((k) => (JTYPES[k].cat || 'Jewellery') === cat.name && list.filter((r) => JTYPES[k].match(r.name)).length >= 3) ? `<p class="dim" style="margin:0 0 18px">Shop by type: ${JTYPE_ORDER.filter((k) => (JTYPES[k].cat || 'Jewellery') === cat.name && list.filter((r) => JTYPES[k].match(r.name)).length >= 3).map((k) => `<a href="/${k}">${esc(JTYPES[k].h1)}</a>`).join(' · ')}</p>` : ''}
 <div class="grid">${prods.map((p) => cardHtml(p, !S.store.open)).join('') || '<p class="dim">No products in this collection yet.</p>'}</div>
-${info ? `<section class="catinfo" style="max-width:70ch;margin:40px 0"><h2>About ${esc(cat.name)} at WinkCasa</h2>${info.intro.map((t) => `<p>${esc(t)}</p>`).join('')}<h2>Frequently asked questions</h2>${info.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>` : ''}</main>`;
+${info ? `<section class="catinfo"><h2>About ${esc(cat.name)} at WinkCasa</h2>${info.intro.map((t) => `<p>${esc(t)}</p>`).join('')}<h2>Frequently asked questions</h2>${info.faqs.map(([q, a]) => `<div class="cfaq"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}</section>` : ''}</main>`;
   const html = pageShell({
     head: headTags({ title, description: desc, canonical: url, image: prods[0]?.image || S.seo.ogImage }),
     S, cats, main,
