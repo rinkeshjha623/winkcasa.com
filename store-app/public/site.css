@@ -890,3 +890,11 @@ html:root:root:root #tryPage .tryfaq details p{margin:0 0 14px;color:var(--muted
 html:root:root:root[data-theme="dark"] #tryPage .hwstep{box-shadow:none}
 @media(max-width:760px){html:root:root:root #tryPage .hwsteps{grid-template-columns:1fr}}
 html:root:root:root #tryPage .tryinfo p{margin-left:auto;margin-right:auto}
+html:root:root:root #tryPage .trybox{position:relative}
+html:root:root:root #tryPage .trybox.asking canvas{filter:blur(14px) brightness(.85);transform:scale(1.04)}
+html:root:root:root #tryPage .tryask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);padding:20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.18);text-align:center;z-index:3}
+html:root:root:root #tryPage .tryask .askhead{margin:0 0 6px;font-weight:700;font-size:1.05rem;color:var(--fg)}
+html:root:root:root #tryPage .tryask p{margin:0 0 12px;font-size:.88rem;color:var(--muted)}
+html:root:root:root #tryPage .tryask .askbtns{display:grid;gap:8px}
+html:root:root:root #tryPage .tryask .askbtns .btn{width:100%}
+html:root:root:root #tryPage .tryask .fine{margin:10px 0 0;font-size:.8rem}

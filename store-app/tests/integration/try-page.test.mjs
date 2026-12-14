@@ -118,3 +118,21 @@ test('labels in how it works sit in the centre', () => {
 test('the "Simple and private" label is centred too', () => {
   assert.match(css, /#tryPage \.tryinfo>\.label\{margin:0 auto 6px/);
 });
+
+// 14 Dec 2026 (owner: "save my photo consent before show full image, i want photo"):
+// ask about saving the photo first, before the full photo and picks show. Both answers
+// still show the result, so consent stays a free choice.
+test('the save-photo question comes before the full result', () => {
+  const js = readFileSync(new URL('../../public/try.js', import.meta.url), 'utf8');
+  const box = html.slice(html.indexOf('id="tryBox"'), html.indexOf('id="tryCam"'));
+  assert.match(box, /<div class="tryask" id="tryAsk" hidden>/);
+  assert.match(box, /I agree that WinkCasa may save this photo for 90 days/);
+  assert.match(box, /id="aYes"[^>]*>Yes, save my photo</);
+  assert.match(box, /id="aNo"[^>]*>No, just show my look</);
+  assert.match(css, /#tryPage \.trybox\.asking canvas\{[^}]*filter:blur/);
+  const an = js.slice(js.indexOf('async function analyse'), js.indexOf('// Ask about saving'));
+  assert.match(an, /askSave\(\)/);
+  assert.doesNotMatch(an, /results\(\)/);
+  assert.match(js, /\$\('aNo'\)\.onclick/);
+  assert.match(js, /\$\('aYes'\)\.onclick[\s\S]*\/api\/selfie/);
+});

@@ -163,16 +163,8 @@
       : '<div class="shapehead askfor"><p class="label">One quick question</p><h3>Who are these picks for?</h3><p class="fine">We suggest earrings, necklaces and hair pieces for women, and chains, bracelets and rings for men.</p>' + forChips() + '</div>';
     res.innerHTML = '<div class="shapehead"><p class="label">Your face shape</p><h2>' + s.name + '</h2>' + (who ? '<p>' + esc(T.noteFor(who, shape)) + '</p>' : '') + '<p class="fine">This is a guide from your photo, not an exact measure. Not quite right? Choose another shape:</p><div class="chips">' + chips + '</div></div>' +
       (who ? '<div class="shapehead"><p class="label">Showing picks for</p>' + forChips() + '</div><div class="shapehead"><p class="label">Placement guide</p><div class="chips">' + lay + '</div></div>' : '') +
-      '<div class="consent" id="consent"><label><input type="checkbox" id="cOk"> I agree that WinkCasa may save this photo for 90 days to improve style suggestions. I can ask for it to be deleted at any time.</label><button type="button" class="btn alt" id="cSave" disabled>Save my photo</button><p class="fine" id="cMsg">Optional. Nothing is saved unless you tick the box and press Save.</p></div>' +
+      (saved ? '<p class="fine savedmsg">Your photo is saved. To have it deleted, email support@winkcasa.com' + (document.cookie.indexOf('wc_in=1') >= 0 ? ' or delete it from My account.' : '.') + '</p>' : '') +
       picks;
-    var ok = $('cOk'), sv = $('cSave');
-    ok.onchange = function () { sv.disabled = !ok.checked; };
-    sv.onclick = function () {
-      if (!ok.checked || !img) return; var t = document.createElement('canvas'), k = Math.min(1, 480 / Math.max(img.width, img.height)); t.width = Math.round(img.width * k); t.height = Math.round(img.height * k); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
-      sv.disabled = true; fetch('/api/selfie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consent: true, shape: shape, image: t.toDataURL('image/jpeg', 0.7) }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not save.'); $('cMsg').textContent = 'Saved. Thank you. To have it deleted, email support@winkcasa.com' + (document.cookie.indexOf('wc_in=1') >= 0 ? ' or delete it from My account.' : '.'); ok.disabled = true; }); })
-        .catch(function (e) { $('cMsg').textContent = e.message; sv.disabled = false; });
-    };
     [].forEach.call(res.querySelectorAll('[data-shape]'), function (b) { b.onclick = function () { shape = b.getAttribute('data-shape'); autoWear(); draw(); results(); }; });
     [].forEach.call(res.querySelectorAll('[data-wear]'), function (b) { b.onclick = function () { var a = b.getAttribute('data-wear').split(':'), p = products.filter(function (x) { return String(x.id) === a[1]; })[0]; if (p) { setWorn(a[0], p); results(); cv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }; });
     [].forEach.call(res.querySelectorAll('[data-for]'), function (b) { b.onclick = function () { setFor(b.getAttribute('data-for')); }; });
@@ -199,9 +191,25 @@
       var off = fit(source, w, h); img = off; draw();
       var L = await getLandmarker(), r = L.detect(off);
       if (!r.faceLandmarks || !r.faceLandmarks.length) { say(''); res.innerHTML = '<p class="msg">We could not find a face. Try a bright, front-facing photo with your whole face in view.</p>'; return; }
-      lm = r.faceLandmarks[0]; shape = classify(lm); say(''); autoWear(); draw(); results(); res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lm = r.faceLandmarks[0]; shape = classify(lm); say(''); autoWear(); draw(); askSave();
     } catch (e) { say(''); res.innerHTML = '<p class="msg">Face detection could not start on this device or connection. Please check your internet and try again.</p>'; }
   }
+  // Ask about saving the photo before the full look shows. Both answers show the look.
+  var saved = false;
+  function showLook() { $('tryAsk').hidden = true; $('tryBox').classList.remove('asking'); results(); res.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  function askSave() {
+    if (saved) { showLook(); return; }
+    $('aYes').disabled = false; $('aNo').disabled = false; $('tryBox').classList.add('asking'); $('tryAsk').hidden = false; res.innerHTML = '';
+    $('tryBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  $('aNo').onclick = showLook;
+  $('aYes').onclick = function () {
+    if (!img) return; var t = document.createElement('canvas'), k = Math.min(1, 480 / Math.max(img.width, img.height)); t.width = Math.round(img.width * k); t.height = Math.round(img.height * k); t.getContext('2d').drawImage(img, 0, 0, t.width, t.height);
+    $('aYes').disabled = true; $('aNo').disabled = true;
+    fetch('/api/selfie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consent: true, shape: shape, image: t.toDataURL('image/jpeg', 0.7) }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Could not save.'); saved = true; showLook(); }); })
+      .catch(function () { showLook(); res.insertAdjacentHTML('afterbegin', '<p class="msg">Your photo could not be saved, but here is your look.</p>'); });
+  };
   function fromFile(f) {
     if (!f) return; var u = URL.createObjectURL(f), im = new Image();
     im.onload = function () { analyse(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); };
