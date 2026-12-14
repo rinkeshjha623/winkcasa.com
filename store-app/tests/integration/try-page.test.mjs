@@ -89,3 +89,21 @@ test('the capture and cancel buttons sit on top of the live camera view', () => 
   const js = readFileSync(new URL('../../public/try.js', import.meta.url), 'utf8');
   assert.match(js, /\$\('tryCam'\)/);
 });
+
+// 14 Dec 2026 (owner: "this also should be redesign, center align or more effective"):
+// "How Find your look works" was a left-aligned dark poster with empty space beside it.
+test('how it works is three centred step cards, not the dark poster', () => {
+  const info = html.slice(html.indexOf('class="sec tryinfo"'), html.indexOf('</main>'));
+  assert.doesNotMatch(info, /class="pinfig"/);
+  const steps = info.match(/<li class="hwstep">/g) || [];
+  assert.equal(steps.length, 3);
+  assert.match(info, /class="hwlinks"/);
+  assert.match(info, /class="tryfaq"/);
+  assert.match(css, /#tryPage \.tryinfo\{[^}]*text-align:center/);
+  assert.match(css, /#tryPage \.hwsteps\{[^}]*grid-template-columns:repeat\(3/);
+});
+
+test('the guide links and FAQ answers are all still there', () => {
+  for (const s of ['earrings-for-your-face-shape', 'how-to-find-your-face-shape-at-home', 'necklace-for-your-face-shape-and-neckline', 'claw-clip-styles-for-your-face-shape']) assert.match(html, new RegExp('/blog/' + s));
+  assert.equal((html.match(/<details>/g) || []).length, 6);
+});

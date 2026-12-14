@@ -867,3 +867,25 @@ html:root:root:root #tryPage .trycam .shutter:active span{transform:scale(.88)}
 html:root:root:root #tryPage .trycam .shutter:focus-visible{outline:3px solid #FFE11B;outline-offset:3px}
 html:root:root:root #tryPage .trycam .camx{pointer-events:auto;position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer}
 @media(max-width:560px){html:root:root:root #tryPage .tpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Find your look, how it works (14 Dec 2026): centred steps, guide chips, tidy FAQ */
+html:root:root:root #tryPage .tryinfo{max-width:1040px;margin:8px auto 0;padding:40px 0 64px;text-align:center;border-top:1px solid var(--line)}
+html:root:root:root #tryPage .tryinfo>.label{margin:0 0 6px}
+html:root:root:root #tryPage .tryinfo h2{margin:0 0 24px}
+html:root:root:root #tryPage .hwsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0;counter-reset:none}
+html:root:root:root #tryPage .hwstep{padding:24px 20px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 1px 3px rgba(16,24,40,.06)}
+html:root:root:root #tryPage .hwnum{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;margin-bottom:12px}
+html:root:root:root #tryPage .hwstep h3{margin:0 0 6px;font-size:1.05rem}
+html:root:root:root #tryPage .hwstep p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.55}
+html:root:root:root #tryPage .hwnote{margin:20px auto 0;max-width:560px;color:var(--muted);font-size:.9rem}
+html:root:root:root #tryPage .hwnote::before{content:"🔒 "}
+html:root:root:root #tryPage .hwlinks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:28px 0 0}
+html:root:root:root #tryPage .hwlinks .label{flex-basis:100%;margin:0 0 4px}
+html:root:root:root #tryPage .hwlinks a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent);text-decoration:none;font-size:.88rem}
+html:root:root:root #tryPage .hwlinks a:hover{border-color:var(--accent)}
+html:root:root:root #tryPage .tryfaq{max-width:760px;margin:44px auto 0;text-align:left}
+html:root:root:root #tryPage .tryfaq h2{text-align:center;margin:0 0 16px}
+html:root:root:root #tryPage .tryfaq details{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:0 0 10px;padding:0 18px}
+html:root:root:root #tryPage .tryfaq summary{padding:14px 0;cursor:pointer;font-weight:600}
+html:root:root:root #tryPage .tryfaq details p{margin:0 0 14px;color:var(--muted)}
+html:root:root:root[data-theme="dark"] #tryPage .hwstep{box-shadow:none}
+@media(max-width:760px){html:root:root:root #tryPage .hwsteps{grid-template-columns:1fr}}
