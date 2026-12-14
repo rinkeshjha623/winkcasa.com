@@ -25,10 +25,58 @@
       (function next(k) {
         if (k >= urls.length) { cutRes[p.id] = false; ok(null); return; }
         var im = new Image();
-        im.onload = function () { var c = null; try { c = makeCut(im); } catch (e) { c = null; } if (c) { cutRes[p.id] = c; ok(c); } else next(k + 1); };
+        im.onload = function () {
+          if (hasFace(im)) { next(k + 1); return; }            // a model wearing it: her hair and skin would come along
+          aiCut(im).then(function (c) {
+            if (c === undefined) { try { c = makeCut(im); } catch (e) { c = null; } }   // AI could not start: old colour cut-out
+            return c;
+          }, function () { return null; }).then(function (c) { if (c) { cutRes[p.id] = c; ok(c); } else next(k + 1); });
+        };
         im.onerror = function () { next(k + 1); }; im.src = proxied(urls[k]);
       })(0);
     }));
+  }
+  function hasFace(im) {
+    if (!landmarker) return false;
+    try {
+      var k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(im.naturalWidth * k)); c.height = Math.max(2, Math.round(im.naturalHeight * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      var r = landmarker.detect(c); return !!(r && r.faceLandmarks && r.faceLandmarks.length);
+    } catch (e) { return false; }
+  }
+  /* Free AI cut-out: U2-Net small (Apache 2.0) runs here, on the shopper's own phone. Nothing is uploaded. */
+  var ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/', u2 = null, u2q = Promise.resolve();
+  function getU2() {
+    if (u2) return u2;
+    return (u2 = new Promise(function (ok, no) {
+      if (window.ort) { ok(window.ort); return; }
+      var sc = document.createElement('script'); sc.src = ORT + 'ort.wasm.min.js'; sc.async = true; sc.crossOrigin = 'anonymous';
+      sc.onload = function () { window.ort ? ok(window.ort) : no(); }; sc.onerror = no; document.head.appendChild(sc);
+    }).then(function (ort) {
+      ort.env.wasm.wasmPaths = ORT; ort.env.wasm.numThreads = 1;
+      return ort.InferenceSession.create('/models/u2netp.onnx', { executionProviders: ['wasm'] }).then(function (sess) { return { ort: ort, s: sess }; });
+    }).catch(function () { return null; }));
+  }
+  // Returns a cut-out canvas, null when the result is not one clean piece, or undefined when the model cannot run here.
+  function aiCut(im) { var r = u2q.then(function () { return aiCut1(im); }); u2q = r.catch(function () {}); return r; }
+  async function aiCut1(im) {
+    var M = await getU2(); if (!M) return undefined;
+    var S = 320, a = document.createElement('canvas'); a.width = S; a.height = S;
+    var ax = a.getContext('2d', { willReadFrequently: true }); ax.drawImage(im, 0, 0, S, S);
+    var feeds = {}; feeds[M.s.inputNames[0]] = new M.ort.Tensor('float32', T.u2Input(ax.getImageData(0, 0, S, S).data, S), [1, 3, S, S]);
+    var out = await M.s.run(feeds), m = T.normMask(out[M.s.outputNames[0]].data), st = T.maskStats(m, S, S);
+    if (!T.maskOk(st)) return null;
+    var md = ax.createImageData(S, S), i; for (i = 0; i < S * S; i++) md.data[i * 4 + 3] = T.alphaOf(m[i]);
+    ax.putImageData(md, 0, 0);
+    var k = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(2, Math.round(im.naturalWidth * k)), h = Math.max(2, Math.round(im.naturalHeight * k));
+    var mc = document.createElement('canvas'); mc.width = w; mc.height = h; var mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(a, 0, 0, w, h);
+    var al = mx.getImageData(0, 0, w, h).data;
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h); for (i = 0; i < w * h; i++) d.data[i * 4 + 3] = al[i * 4 + 3]; x.putImageData(d, 0, 0);
+    var b = st.box, sx = w / S, sy = h / S, x0 = Math.max(0, Math.floor(b.x0 * sx) - 2), y0 = Math.max(0, Math.floor(b.y0 * sy) - 2),
+      x1 = Math.min(w, Math.ceil((b.x1 + 1) * sx) + 2), y1 = Math.min(h, Math.ceil((b.y1 + 1) * sy) + 2);
+    var o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    return o;
   }
   function makeCut(im) {
     var k = Math.min(1, 420 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(2, Math.round(im.naturalWidth * k)), h = Math.max(2, Math.round(im.naturalHeight * k)), n = w * h;
@@ -86,9 +134,9 @@
       put(c2, cut, G.chin.x, G.chin.y + G.W * (t === 'choker' ? 0.3 : 0.36), w, h, G.roll, false, true);
     } else if (g === 'hair') {
       w = G.W * (t === 'headband' ? 0.95 : t === 'claw' ? 0.38 : 0.24); h = w / a; if (h > G.W * 0.5) { h = G.W * 0.5; w = h * a; }
-      var cx = t === 'headband' ? G.top.x : G.top.x + G.W * 0.2, cy = G.top.y - G.Lh * (t === 'headband' ? 0.02 : 0.05);
+      var hs = T.hairSpot(G, t), cy = hs.y;
       if (cy - h / 2 < 0) cy = h / 2;
-      put(c2, cut, cx, cy, w, h, G.roll + (t === 'headband' ? 0 : 0.35), false, false);
+      put(c2, cut, hs.x, cy, w, h, hs.rot, false, false);
     }
   }
   function has(g) { return worn[g] && cutRes[worn[g].id]; }

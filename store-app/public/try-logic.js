@@ -93,5 +93,48 @@
     return { women: firsts('women'), men: firsts('men') };
   }
 
-  root.WCTryLogic = { showcase: showcase, SHAPES: SHAPES, MEN_NOTES: MEN_NOTES, kind: kind, menKind: menKind, pick: pick, groupsFor: groupsFor, noteFor: noteFor, wearGroups: wearGroups };
+
+  /* ---------- free AI cut-out (U2-Net small, runs on the shopper's phone) ---------- */
+  var MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
+  // RGBA pixels of an n x n image -> model input, channels first, scaled by the brightest value.
+  function u2Input(px, n) {
+    var N = n * n, out = new Float32Array(3 * N), mx = 0, i, c;
+    for (i = 0; i < N; i++) for (c = 0; c < 3; c++) if (px[i * 4 + c] > mx) mx = px[i * 4 + c];
+    if (!mx) mx = 1;
+    for (c = 0; c < 3; c++) for (i = 0; i < N; i++) out[c * N + i] = (px[i * 4 + c] / mx - MEAN[c]) / STD[c];
+    return out;
+  }
+  function normMask(o) {
+    var lo = Infinity, hi = -Infinity, i, m = new Float32Array(o.length);
+    for (i = 0; i < o.length; i++) { if (o[i] < lo) lo = o[i]; if (o[i] > hi) hi = o[i]; }
+    if (!(hi - lo > 1e-6)) return m;
+    for (i = 0; i < o.length; i++) m[i] = (o[i] - lo) / (hi - lo);
+    return m;
+  }
+  // Soft edge: fully clear below 0.3, fully solid above 0.7.
+  function alphaOf(v) { var t = (v - 0.3) / 0.4; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.round(t * t * (3 - 2 * t) * 255); }
+  function maskStats(m, w, h) {
+    var n = w * h, fg = 0, x0 = w, y0 = h, x1 = -1, y1 = -1, i, seen = new Uint8Array(n), qu = new Int32Array(n), sizes = [];
+    for (i = 0; i < n; i++) if (m[i] >= 0.5) { fg++; var x = i % w, y = (i - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    for (i = 0; i < n; i++) if (m[i] >= 0.5 && !seen[i]) {
+      var a = 0, b = 0, cnt = 0; qu[b++] = i; seen[i] = 1;
+      while (a < b) { var q = qu[a++], qx = q % w; cnt++;
+        [qx > 0 ? q - 1 : -1, qx < w - 1 ? q + 1 : -1, q - w, q + w].forEach(function (k) { if (k >= 0 && k < n && !seen[k] && m[k] >= 0.5) { seen[k] = 1; qu[b++] = k; } }); }
+      sizes.push(cnt);
+    }
+    sizes.sort(function (p, q) { return q - p; });
+    var edges = fg ? (x0 === 0) + (y0 === 0) + (x1 === w - 1) + (y1 === h - 1) : 0;
+    return { frac: fg / n, box: { x0: x0, y0: y0, x1: x1, y1: y1 }, edges: edges, top2: fg ? ((sizes[0] || 0) + (sizes[1] || 0)) / fg : 0 };
+  }
+  // Keep the cut-out only when it looks like one product: not empty, not the whole photo, not scattered bits.
+  function maskOk(s) { return s.frac >= 0.01 && s.frac <= 0.6 && s.edges < 3 && s.top2 >= 0.75; }
+  // Hair pieces: a headband across the top; clips and claws on the side of the head, above the hairline.
+  function hairSpot(G, t) {
+    var c = Math.cos(G.roll), s = Math.sin(G.roll);
+    if (t === 'headband') return { x: G.top.x + s * G.Lh * 0.03, y: G.top.y - c * G.Lh * 0.03, rot: G.roll };
+    var side = G.W * 0.4, up = G.Lh * 0.05;
+    return { x: G.top.x + c * side + s * up, y: G.top.y + s * side - c * up, rot: G.roll + 0.35 };
+  }
+
+  root.WCTryLogic = { showcase: showcase, SHAPES: SHAPES, MEN_NOTES: MEN_NOTES, kind: kind, menKind: menKind, pick: pick, groupsFor: groupsFor, noteFor: noteFor, wearGroups: wearGroups, u2Input: u2Input, normMask: normMask, alphaOf: alphaOf, maskStats: maskStats, maskOk: maskOk, hairSpot: hairSpot };
 })(typeof window !== 'undefined' ? window : globalThis);

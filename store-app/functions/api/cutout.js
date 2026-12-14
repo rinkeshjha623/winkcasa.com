@@ -1,5 +1,5 @@
 // Same-origin image relay so the browser can read product pixels (for the virtual try-on) without canvas tainting.
-const OK = (h) => h === 'images.unsplash.com' || h === 'cjdropshipping.com' || h.endsWith('.cjdropshipping.com');
+const OK = (h) => h === 'images.unsplash.com' || h === 'cj-product-center.oss-accelerate.aliyuncs.com' || h === 'cjdropshipping.com' || h.endsWith('.cjdropshipping.com');
 export async function onRequestGet({ request }) {
   let u;
   try { u = new URL(new URL(request.url).searchParams.get('u') || ''); } catch { return new Response('Bad url', { status: 400 }); }
